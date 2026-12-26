@@ -1,31 +1,131 @@
-# ezJioSTB — Jio STB Setup Kit (`JMSD200A`)
+# ezJioSTB
 
-A modular, **client-only fork** of `stb-enhance-main` tailored for your Jio STB (`JMSD200A`, Android 11).
-All Termux homelab server stacks (**Copyparty NAS**, **PiGallery 2 Server**, **Aria2 / AriaNg**, **Mosquitto MQTT**, **DEX Hub**, **DEX AI Assistant**) are **excluded** from this setup kit.
-Standard Debloat installs **CleanYourTV 3.7** + [cleanyourtv_config.json](config/cleanyourtv_config.json) as default `HOME` and disables the **Stock Jio Launcher (`com.iwedia.ui.rjio.launcher.reliance`)** so Home presses never bounce back, while keeping `JioJoin`, `Explore My Remote`, OTT apps, and carrier tools intact. Use `Full_Debloat_&_optimize(Risky).bat` only if you want aggressive removal of carrier tools and system stubs.
+A modular setup kit for the **Jio JMSD200A running Android 11**. Use it to replace the stock home screen with CleanYourTV, start Shizuku, or install utility, streaming and gaming apps from Windows, Linux or Termux.
 
----
+[Quick start](#quick-start) · [Modules](#modules) · [Debloat profiles](#debloat-profiles) · [APK layout](#apk-layout) · [Troubleshooting](#troubleshooting)
 
-## Launchers (Windows `.bat` & Linux `.sh`)
+> [!IMPORTANT]
+> **Want to keep the stock launcher?** Run individual app packs and skip both debloat profiles. Even Standard changes the Home button, disables the stock launcher and affects automatic updates.
 
-All PowerShell (`.ps1`) scripts and shared helpers live cleanly inside [`Fk STB/`](Fk%20STB/), and each `.bat` wrapper targets its script inside `Fk STB\` automatically. Linux users can run the matching `.sh` script for every module directly (`chmod +x *.sh adb_unlock/unlock_adb.sh`).
+This client-only fork of `stb-enhance-main` includes Termux and PiGallery clients as optional apps. It does not deploy NAS, gallery, download, MQTT or AI servers.
 
-| Windows Launcher | Linux Launcher | Purpose |
+## Quick start
+
+These steps assume Android Debug Bridge (ADB) is already enabled and authorized on a device you administer. Keep the box and your setup device on the same trusted local network.
+
+1. Extract the full project. Keep the root launchers alongside `Fk STB/`, `config/` and `apks/`.
+2. Check the box’s current IP in its network settings. Use that address when prompted, even if the script suggests a different one.
+3. Verify the connection, then run the module you need from the project root.
+
+| Setup device | Requirements | Launcher |
 | --- | --- | --- |
-| **`UNLOCK_ADB.bat`** | **`UNLOCK_ADB.sh`** | Unlocks ADB over LAN (`:5555`) via TR-069/CWMP on a locked/reset STB + 1st breakthrough installs. |
-| **`APPLY_DEBLOAT_OPTIMIZATIONS.bat`** | **`APPLY_DEBLOAT_OPTIMIZATIONS.sh`** | Standard Safe Optimizer: disables Jio ads/OTAs/RAM-killers & unused bloat (`JioGames`, `JioSaavn`, `JioNews`, `JioPhotos`, `JioPC`, `JioSphere`), installs **CleanYourTV 3.7** as default HOME, disables Stock Jio Launcher (`iwedia`), preserves `JioJoin`, `Explore My Remote`, OTT apps & carrier helpers, enables AdGuard Private DNS, `0.5x` animations, and fixes volume lag. |
-| **`Install_FStreamingPack.bat`** | **`Install_FStreamingPack.sh`** | Installs **CloudStream**, **VyseTV**, **SkyStream**, **Vyla TV**, **NetMirror**, **TizenTube Cobalt**, **JTV**, and **Castle TV** with all storage/install/audio permissions + optional repo triggers (`config/streaming_repos.txt`). |
-| **`FGaming.bat`** | **`FGaming.sh`** | Installs **Beach Buggy Racing** (14-APK split bundle via `install-multiple`), **Lemuroid**, **GBA.emu**, **PPSSPP Gold**, and **Moonlight** + ROM folders and storage/Bluetooth permissions. |
-| **`Install_Utility.bat`** | **`Install_Utility.sh`** | Installs & repairs permissions/AppOps/Shizuku (`API_V23`) for **Shizuku** (auto-starts `shizuku_server`), **Jio Installer v1.0.0**, **Jio App Store**, **Orion Store**, **Send Files to TV**, **Next Player**, **TV Bro**, **Termux** + **Termux:Boot**, **CPU Info**, **Aerial Views**, **Lean Keyboard**, **TV Picker**, **PiGallery App**, **Google Cast v1.68 + Switch**, and **SmartRemoteService**. Pass `-PermissionsOnly` / `--permissions-only` to repair missed permissions without reinstalling APKs. |
-| **`START_SHIZUKU.bat`** | **`START_SHIZUKU.sh`** | Suggests a detected/saved STB IP or generates a random IP, displays a large **`REMEMBER THIS` + `<STB_IP>`** banner, and starts `libshizuku.so` (UID `2000`). |
-| **`Run_Magic.bat`** | **`Run_Magic.sh`** | Interactive all-in-one wizard: generates a random IP (with override prompt) + **`REMEMBER THIS` + `<STB_IP>`** banner, shows disclaimer & time alerts (`~5-9 min` w/ unlock, `~2-4 min` unlocked), and runs per-module prompts in order: Necessary `[1]` ADB Unlock + Jio Installer/SendFilesToTV → `[2]` Debloat (Safe or Risky) → `[3]` Shizuku; Optional `[4]` Utility → `[5]` Streaming → `[6]` Gaming. |
-| **`Full_Debloat_&_optimize(Risky).bat`** | **`Full_Debloat_&_optimize(Risky).sh`** | 100% aggressive debloat: removes TR-069, carrier command receiver, TeamViewer, resetservice, RCU updater, CATV, Control Centre, Jio Store, and Stock Jio Launcher (auto-installs CleanYourTV 3.7 as safe fallback HOME) + `0.25x` animations, while keeping JioTV+, Netflix, Prime, Hotstar & Jio Home Remote. |
+| Windows | PowerShell and ADB | Root-level `.bat` wrappers |
+| Linux | Bash and ADB | `bash <script>.sh` |
+| Android phone | Termux with `pkg install android-tools` | Run the Bash scripts from the Termux home directory |
 
----
+For Windows and Linux, ADB is available in [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools).
 
-## APK Folder Map (`apks\`)
-- `apks\core\`: `CleanYourTV.apk` (3.7), `SmartRemoteService.apk`, `GoogleCast_v1.68.410410_armeabi-v7a.apk`, `CastDiscoverySwitch.apk`, optional `jio_sso_base.apk`, `voiceassist_base.apk`.
-- `apks\streaming\`: `CloudStream.apk`, `VyseTV.apk`, `SkyStream.apk`, `VylaTV.apk`, `NetMirror.apk`, `TizenTubeCobalt.apk`, `JTV.apk`, `CastleTV.apk`.
-- `apks\gaming\`: `BeachBuggyRacing\` (14 split APKs), `Lemuroid.apk`, `GBAemu.apk`, `PPSSPPGold.apk`, `Moonlight.apk`.
-- `apks\utility\`: `Shizuku.apk`, `JioInstaller.apk`, `JioAppStore.apk`, `OrionStore.apk`, `SendFilesToTV.apk`, `NextPlayer.apk`, `TVBro.apk`, `Termux.apk`, `TermuxBoot.apk`, `CPUInfo.apk`, `AerialViews.apk`, `LeanKeyboard.apk`, `TVPicker.apk`, `PiGalleryApp.apk`.
-- `apks\extra\`: Drop any extra `.apk` (for example `Fossify Gallery`) here for auto-install.
+### Verify the connection
+
+Replace `STB_IP` with the address shown on the TV. The examples use port `5555`.
+
+```sh
+adb connect STB_IP:5555
+adb devices
+```
+
+Approve the prompt on the TV if you recognize the computer. Continue when the correct box appears with the status `device`. If you see `unauthorized` or `offline`, see [Troubleshooting](#troubleshooting).
+
+### Choose a starting point
+
+For a guided setup, run the wizard below. It walks through ADB setup, debloat and Shizuku, then offers the utility, streaming and gaming packs. Review each prompt before continuing.
+
+**Windows PowerShell**
+
+```powershell
+.\\Run_Magic.bat
+```
+
+**Linux or Termux**
+
+```bash
+bash Run_Magic.sh
+```
+
+For a single task, use the matching launcher directly. For example, to install only the gaming pack, run `.\\FGaming.bat` in PowerShell or `bash FGaming.sh` in Bash.
+
+## Modules
+
+Each name below has a `.bat` and a `.sh` version. Windows wrappers call the PowerShell scripts in `Fk STB/`.
+
+| Launcher | What it does |
+| --- | --- |
+| `Run_Magic` | Guides you through setup and optional packs. |
+| `UNLOCK_ADB` | Separate first-time setup for locked or reset boxes. Skip this if ADB already works. |
+| `APPLY_DEBLOAT_OPTIMIZATIONS` | Applies the Standard profile and configures CleanYourTV 3.7. |
+| `START_SHIZUKU` | Starts Shizuku with Android shell privileges (UID 2000). Run again after a reboot if needed. |
+| `Install_Utility` | Installs utilities and configures app permissions, AppOps and Shizuku access. |
+| `Install_FStreamingPack` | Installs streaming apps and reads optional repository entries from `config/streaming_repos.txt`. |
+| `FGaming` | Installs games, emulators and Moonlight. Creates `/sdcard/PSP` and `/sdcard/ROMs`. |
+| `Full_Debloat_&_optimize(Risky)` | Applies the aggressive profile, including removal of carrier and remote-support components. |
+
+## Debloat profiles
+
+Choose one profile or skip this step. Before changing Home, record your existing launcher and DNS settings and confirm you can reconnect over ADB.
+
+| Change | Standard | Aggressive |
+| --- | --- | --- |
+| Home screen | Sets CleanYourTV 3.7 as default and disables the stock launcher | Installs CleanYourTV 3.7 and removes the stock launcher |
+| Animation scale | 0.5× | 0.25× |
+| Carrier services | Keeps carrier helpers, JioJoin and Explore My Remote | Removes components including TR-069, TeamViewer, reset service and the remote updater |
+| Other changes | Sets AdGuard Private DNS and disables selected Jio apps, ad services and OTA components | Also targets CATV, Control Centre and Jio Store |
+
+Standard targets apps including JioGames, JioSaavn, JioNews, JioPhotos, JioPC and JioSphere. Both profiles aim to preserve OTT playback. Check Home, remote controls and your usual streaming apps after rebooting.
+
+> [!WARNING]
+> Disabling OTA components can prevent updates. Aggressive removal can also affect remote support and recovery. If you depend on these features, skip debloat.
+
+## APK layout
+
+Check filenames before starting a pack. The paths below describe what the scripts expect. Supply any missing APKs from sources you trust and review the permissions each pack grants.
+
+| Path | Expected contents |
+| --- | --- |
+| `apks/core/` | `CleanYourTV.apk`, `SmartRemoteService.apk`, Google Cast and Cast Discovery Switch |
+| `apks/utility/` | Shizuku, Jio Installer, Jio App Store, Orion Store, Send Files to TV, Next Player, TV Bro, Termux, Termux:Boot, CPU Info, Aerial Views, Lean Keyboard, TV Picker and PiGallery |
+| `apks/streaming/` | CloudStream, VyseTV, SkyStream, Vyla TV, NetMirror, TizenTube Cobalt, JTV and Castle TV |
+| `apks/gaming/` | Lemuroid, GBA.emu, PPSSPP Gold and Moonlight |
+| `apks/gaming/BeachBuggyRacing/` | All 14 APKs from the same split bundle, installed together |
+| `apks/extra/` | Additional APKs for automatic installation. Leave empty to skip extras. |
+
+Edit `config/cleanyourtv_config.json` to customize the launcher. Review `config/streaming_repos.txt` before running the streaming pack.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| ADB reports `unauthorized` | Look for the authorization prompt on the TV, approve your computer and run `adb devices` again. |
+| ADB reports `offline` or cannot connect | Confirm the current IP and port, check that both devices can communicate on the LAN, then reconnect. |
+| Termux reports `Permission denied` | Copy the project into your Termux home directory and run the script with `bash`. |
+| Shizuku stopped after a reboot | Reconnect ADB and run `START_SHIZUKU`. |
+| Gaming installation fails on the split bundle | Check that all 14 files are present in the expected subdirectory and belong to the same release. |
+
+### Repair utility permissions
+
+If the utility apps are installed but permissions were missed, rerun the permissions step without reinstalling the APKs.
+
+**Windows PowerShell**
+
+```powershell
+.\\Install_Utility.bat -PermissionsOnly
+```
+
+**Linux or Termux**
+
+```bash
+bash Install_Utility.sh --permissions-only
+```
+
+## Reporting issues
+
+Include your STB model, firmware build, setup platform, launcher filename and the first error message. Redact device serial numbers, network addresses, tokens and account details before sharing logs.
