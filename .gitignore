@@ -1,0 +1,22 @@
+# Runtime logs
+*.log
+
+# Saved device state
+.last_stb_ip
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Uncompressed APK >100 MB (tracked as base.apk.gz for GitHub limit)
+apks/gaming/BeachBuggyRacing/base.apk
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/

@@ -1,0 +1,4 @@
+# Optional list of extension repository URLs or cloudstreamrepo:// links (one per line).
+# Any uncommented URL below is launched via Android Intent during Install_FStreamingPack.
+# Example:
+# cloudstreamrepo://raw.githubusercontent.com/YOUR_CHOSEN_REPO/repo.json
