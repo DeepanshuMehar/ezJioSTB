@@ -2,7 +2,7 @@
 
 A modular setup kit for the **Jio JMSD200A running Android 11**. Use it to replace the stock home screen with CleanYourTV, start Shizuku, or install utility, streaming and gaming apps from Windows, Linux or Termux.
 
-[Quick start](#quick-start) · [Modules](#modules) · [Debloat profiles](#debloat-profiles) · [APK layout](#apk-layout) · [Troubleshooting](#troubleshooting)
+[Quick start](#quick-start) · [Modules](#modules) · [Debloat profiles](#debloat-profiles) · [APK layout](#apk-layout) · [Troubleshooting](#troubleshooting) · [Credits](#credits)
 
 > [!IMPORTANT]
 > **Want to keep the stock launcher?** Run individual app packs and skip both debloat profiles. Even Standard changes the Home button, disables the stock launcher and affects automatic updates.
@@ -125,6 +125,28 @@ If the utility apps are installed but permissions were missed, rerun the permiss
 ```bash
 bash Install_Utility.sh --permissions-only
 ```
+
+## Credits
+
+`ezJioSTB` is a client-only fork built on top of open-source community projects. Full credit goes to their original authors and maintainers:
+
+### Core project
+- **[Adityaraj3136/stb-enhance](https://github.com/Adityaraj3136/stb-enhance)** — Original Jio STB enhancement suite (`stb-enhance-main`) that this fork is based on.
+
+### Included open-source tools & apps
+- **[Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv)** — CleanYourTV 3.7 lightweight TV launcher (`com.gathin.tvhome`).
+- **[v0idspace/jio-installer](https://github.com/v0idspace/jio-installer)** — Jio Installer for sideloading APK/APKM/APKS/XAPK packages directly on the STB.
+- **[RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku)** — Shizuku privileged API bridge over ADB shell.
+- **[recloudstream/cloudstream](https://github.com/recloudstream/cloudstream)** — CloudStream media player.
+- **[reisxd/TizenTubeCobalt](https://github.com/reisxd/TizenTubeCobalt)** — TizenTube Cobalt ad-free YouTube client.
+- **[Swordfish90/Lemuroid](https://github.com/Swordfish90/Lemuroid)** — Lemuroid retro emulator frontend.
+- **[moonlight-stream/moonlight-android](https://github.com/moonlight-stream/moonlight-android)** — Moonlight PC game streaming client.
+- **[theothernt/AerialViews](https://github.com/theothernt/AerialViews)** — Aerial Views Android TV screensaver.
+- **[truefedex/tv-bro](https://github.com/truefedex/tv-bro)** — TV Bro web browser for Android TV.
+- **[anilbeesetti/nextplayer](https://github.com/anilbeesetti/nextplayer)** — Next Player video player.
+- **[termux/termux-app](https://github.com/termux/termux-app)** & **[termux/termux-boot](https://github.com/termux/termux-boot)** — Termux terminal environment and boot plugin.
+
+All other bundled or optional third-party APKs remain the property of their respective developers and maintainers.
 
 ## Reporting issues
 
